@@ -14,7 +14,8 @@ import {
   Lock,
   History,
   Activity,
-  User
+  User,
+  Plus
 } from "lucide-react"
 import { Input } from "@/components/ui/input"
 
