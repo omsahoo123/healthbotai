@@ -1,0 +1,162 @@
+"use client"
+
+import { AppShell } from "@/components/layout/app-shell"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/badge"
+import { 
+  Pill, 
+  Plus, 
+  Info, 
+  Bell, 
+  Calendar, 
+  ArrowRight,
+  ChevronRight,
+  Clock,
+  History
+} from "lucide-react"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+
+const currentMeds = [
+  {
+    name: "Lisinopril",
+    type: "Blood Pressure",
+    dose: "10mg",
+    frequency: "Once daily, morning",
+    reminders: ["08:00 AM"],
+    nextDose: "Tomorrow, 08:00 AM",
+    description: "Used to treat high blood pressure and heart failure."
+  },
+  {
+    name: "Metformin",
+    type: "Diabetes",
+    dose: "500mg",
+    frequency: "Twice daily with meals",
+    reminders: ["01:00 PM", "07:00 PM"],
+    nextDose: "Today, 07:00 PM",
+    description: "Helps control blood sugar levels in type 2 diabetics."
+  },
+  {
+    name: "Atorvastatin",
+    type: "Cholesterol",
+    dose: "20mg",
+    frequency: "Once daily, evening",
+    reminders: ["09:00 PM"],
+    nextDose: "Today, 09:00 PM",
+    description: "Lowers 'bad' cholesterol and fats in the blood."
+  }
+]
+
+export default function MedicationsPage() {
+  return (
+    <AppShell>
+      <div className="max-w-5xl mx-auto space-y-8">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h1 className="text-3xl font-bold font-headline text-foreground">Medications</h1>
+            <p className="text-muted-foreground mt-1">Manage your prescriptions and daily adherence.</p>
+          </div>
+          <Button className="w-full sm:w-auto shadow-sm gap-2">
+            <Plus className="h-4 w-4" /> Add Medication
+          </Button>
+        </div>
+
+        <Tabs defaultValue="current" className="space-y-6">
+          <TabsList className="bg-muted/50 p-1">
+            <TabsTrigger value="current" className="px-6">Current</TabsTrigger>
+            <TabsTrigger value="history" className="px-6">History</TabsTrigger>
+            <TabsTrigger value="reminders" className="px-6">Reminders</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="current" className="space-y-6">
+            <div className="grid gap-4">
+              {currentMeds.map((med, i) => (
+                <Card key={i} className="shadow-sm border-primary/10 hover:border-primary/30 transition-colors overflow-hidden">
+                  <div className="flex flex-col md:flex-row">
+                    <div className="md:w-64 p-6 bg-primary/5 flex flex-col justify-center border-b md:border-b-0 md:border-r border-primary/10">
+                      <div className="h-12 w-12 rounded-full bg-primary/10 text-primary flex items-center justify-center mb-4">
+                        <Pill className="h-6 w-6" />
+                      </div>
+                      <h3 className="text-lg font-bold text-primary">{med.name}</h3>
+                      <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mt-1">{med.type}</p>
+                    </div>
+                    <div className="flex-1 p-6 space-y-4">
+                      <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
+                        <div className="space-y-1">
+                          <p className="text-xs text-muted-foreground uppercase font-semibold">Dosage</p>
+                          <p className="text-sm font-medium">{med.dose}</p>
+                        </div>
+                        <div className="space-y-1">
+                          <p className="text-xs text-muted-foreground uppercase font-semibold">Frequency</p>
+                          <p className="text-sm font-medium">{med.frequency}</p>
+                        </div>
+                        <div className="space-y-1">
+                          <p className="text-xs text-muted-foreground uppercase font-semibold">Next Dose</p>
+                          <Badge variant="outline" className="text-xs border-accent/20 bg-accent/5 text-accent flex w-fit items-center gap-1">
+                            <Clock className="h-3 w-3" /> {med.nextDose}
+                          </Badge>
+                        </div>
+                      </div>
+                      
+                      <div className="pt-4 border-t flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <div className="flex items-center gap-2">
+                          <Button variant="ghost" size="sm" className="text-xs gap-1.5">
+                            <Info className="h-3.5 w-3.5" /> Education
+                          </Button>
+                          <Button variant="ghost" size="sm" className="text-xs gap-1.5">
+                            <Bell className="h-3.5 w-3.5" /> Notifications
+                          </Button>
+                        </div>
+                        <Button variant="outline" size="sm" className="w-full sm:w-auto text-xs group">
+                          View Details <ChevronRight className="h-3.5 w-3.5 ml-1 transition-transform group-hover:translate-x-1" />
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                </Card>
+              ))}
+            </div>
+          </TabsContent>
+
+          <TabsContent value="reminders" className="space-y-6">
+             <Card className="shadow-sm">
+              <CardHeader>
+                <CardTitle className="text-lg flex items-center gap-2">
+                  <Bell className="h-5 w-5 text-primary" /> Daily Schedule
+                </CardTitle>
+                <CardDescription>Automatic reminders are sent to your phone via push notification.</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {[
+                  { time: "08:00 AM", med: "Lisinopril", status: "Sent" },
+                  { time: "01:00 PM", med: "Metformin", status: "Sent" },
+                  { time: "07:00 PM", med: "Metformin", status: "Upcoming" },
+                  { time: "09:00 PM", med: "Atorvastatin", status: "Upcoming" },
+                ].map((reminder, i) => (
+                  <div key={i} className="flex items-center justify-between p-4 rounded-lg border bg-muted/20">
+                    <div className="flex items-center gap-4">
+                      <span className="text-sm font-bold text-muted-foreground">{reminder.time}</span>
+                      <div className="h-1 w-1 rounded-full bg-border" />
+                      <span className="font-medium">{reminder.med}</span>
+                    </div>
+                    <Badge variant={reminder.status === "Sent" ? "secondary" : "outline"} className={reminder.status === "Sent" ? "bg-accent/10 text-accent" : ""}>
+                      {reminder.status}
+                    </Badge>
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+          </TabsContent>
+          
+          <TabsContent value="history">
+            <div className="text-center p-12 bg-muted/10 rounded-2xl border-2 border-dashed">
+              <History className="h-12 w-12 text-muted-foreground mx-auto mb-4 opacity-20" />
+              <h3 className="font-semibold text-muted-foreground">No medication history found</h3>
+              <p className="text-sm text-muted-foreground mt-1">Previous prescriptions will appear here.</p>
+            </div>
+          </TabsContent>
+        </Tabs>
+      </div>
+    </AppShell>
+  )
+}
