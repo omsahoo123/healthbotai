@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { 
   ArrowUpRight, 
-  Calendar, 
+  Calendar as CalendarIcon, 
   Clock, 
   Heart, 
   Activity, 
@@ -23,7 +23,7 @@ export default function Dashboard() {
   const [meds, setMeds] = useState([
     { id: 1, name: "Lisinopril", dose: "10mg", time: "8:00 AM", taken: true },
     { id: 2, name: "Metformin", dose: "500mg", time: "1:00 PM", taken: false },
-    { id: 3, name: "Multivitamin", dose: "1 tablet", time: "8:00 PM", taken: false },
+    { id: 3, name: "Multivitamin", dose: " tablet", time: "8:00 PM", taken: false },
   ])
 
   const toggleMed = (id: number) => {
@@ -34,11 +34,10 @@ export default function Dashboard() {
     <AppShell>
       <div className="space-y-8">
         <div>
-          <h1 className="text-3xl font-bold font-headline text-foreground text-primary">Welcome back, Jane</h1>
-          <p className="text-muted-foreground mt-1 text-primary">Here is a quick overview of your health status and upcoming tasks.</p>
+          <h1 className="text-3xl font-bold font-headline text-primary">Welcome back, Jane</h1>
+          <p className="text-muted-foreground mt-1">Here is a quick overview of your health status and upcoming tasks.</p>
         </div>
 
-        {/* Vital Stats */}
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
           <Card className="border-l-4 border-l-primary shadow-sm hover:shadow-md transition-shadow">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -91,14 +90,13 @@ export default function Dashboard() {
         </div>
 
         <div className="grid gap-6 md:grid-cols-2">
-          {/* Upcoming Appointment */}
           <Card className="shadow-sm border-none bg-primary text-primary-foreground overflow-hidden relative">
             <div className="absolute top-0 right-0 p-8 opacity-10">
-              <Calendar className="h-32 w-32" />
+              <CalendarIcon className="h-32 w-32" />
             </div>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Calendar className="h-5 w-5" /> Next Appointment
+                <CalendarIcon className="h-5 w-5" /> Next Appointment
               </CardTitle>
               <CardDescription className="text-primary-foreground/80">Scheduled Telehealth Consultation</CardDescription>
             </CardHeader>
@@ -115,7 +113,6 @@ export default function Dashboard() {
             </CardContent>
           </Card>
 
-          {/* AI Helper Quick Access */}
           <Card className="shadow-sm border-none bg-accent text-accent-foreground overflow-hidden relative">
             <div className="absolute top-0 right-0 p-8 opacity-10">
               <MessageSquare className="h-32 w-32" />
@@ -138,7 +135,6 @@ export default function Dashboard() {
         </div>
 
         <div className="grid gap-6 md:grid-cols-7">
-          {/* Medications */}
           <Card className="md:col-span-4 shadow-sm">
             <CardHeader className="flex flex-row items-center justify-between">
               <div>
@@ -176,7 +172,6 @@ export default function Dashboard() {
             </CardContent>
           </Card>
 
-          {/* Health Insights */}
           <Card className="md:col-span-3 shadow-sm">
             <CardHeader>
               <CardTitle>Health Insights</CardTitle>

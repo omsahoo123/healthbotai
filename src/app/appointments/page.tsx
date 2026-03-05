@@ -17,8 +17,7 @@ import {
   ChevronRight, 
   AlertCircle,
   MoreVertical,
-  Phone,
-  X
+  Phone
 } from "lucide-react"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
@@ -204,12 +203,6 @@ export default function AppointmentsPage() {
                   </CardContent>
                 </Card>
               ))}
-              {appointments.length === 0 && (
-                <div className="text-center py-12 border-2 border-dashed rounded-xl">
-                  <Calendar className="h-12 w-12 text-muted-foreground mx-auto mb-4 opacity-20" />
-                  <p className="text-muted-foreground">No appointments scheduled.</p>
-                </div>
-              )}
             </div>
 
             <div className="p-6 rounded-2xl bg-primary/5 border border-primary/10 flex gap-4 items-center">
@@ -240,27 +233,6 @@ export default function AppointmentsPage() {
                 onSelect={setDate}
                 className="rounded-md border-none"
               />
-            </Card>
-            
-            <Card className="shadow-sm">
-              <CardHeader className="pb-3">
-                <CardTitle className="text-base">Recent Activity</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                {[
-                  { title: "Lab Results Ready", date: "Oct 20, 2024", type: "Result" },
-                  { title: "Consultation Completed", date: "Oct 15, 2024", type: "Visit" },
-                  { title: "Prescription Renewed", date: "Oct 12, 2024", type: "Med" },
-                ].map((act, i) => (
-                  <div key={i} className="flex items-start gap-3">
-                    <div className="h-2 w-2 rounded-full bg-accent mt-2 shrink-0" />
-                    <div>
-                      <p className="text-sm font-medium">{act.title}</p>
-                      <p className="text-xs text-muted-foreground">{act.date}</p>
-                    </div>
-                  </div>
-                ))}
-              </CardContent>
             </Card>
           </div>
         </div>
