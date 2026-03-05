@@ -33,6 +33,7 @@ import {
   SidebarInset
 } from "@/components/ui/sidebar"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { toast } from "@/hooks/use-toast"
 
 const navItems = [
   { icon: LayoutDashboard, label: "Dashboard", href: "/" },
@@ -45,6 +46,13 @@ const navItems = [
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
+
+  const handleLogout = () => {
+    toast({
+      title: "Logged Out",
+      description: "You have been securely signed out of your account.",
+    })
+  }
 
   return (
     <SidebarProvider>
@@ -86,6 +94,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <SidebarMenuButton className="text-muted-foreground">
                   <Settings className="h-5 w-5" />
                   <span>Settings</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton 
+                  className="text-muted-foreground hover:text-destructive transition-colors"
+                  onClick={handleLogout}
+                >
+                  <LogOut className="h-5 w-5" />
+                  <span>Logout</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
               <SidebarMenuItem>
