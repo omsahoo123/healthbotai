@@ -57,7 +57,7 @@ export default function AppointmentsPage() {
   const [newAppt, setNewAppt] = useState({
     doctor: "",
     specialty: "",
-    type: "Telehealth",
+    type: "Telehealth" as "Telehealth" | "In-Person",
     time: "",
   })
 
@@ -131,7 +131,7 @@ export default function AppointmentsPage() {
                         )}
                       >
                         <CalendarIcon className="mr-2 h-4 w-4" />
-                        {selectedDate ? format(selectedDate, "PPP") : <span>Pick a date</span>}
+                        {selectedDate ? format(selectedDate, "PPP") : null}
                       </Button>
                     </PopoverTrigger>
                     <PopoverContent className="w-auto p-0" align="start">
@@ -147,7 +147,7 @@ export default function AppointmentsPage() {
                 <div className="grid grid-cols-2 gap-4">
                   <div className="grid gap-2">
                     <Label>Visit Type</Label>
-                    <Select value={newAppt.type} onValueChange={(v) => setNewAppt({...newAppt, type: v})}>
+                    <Select value={newAppt.type} onValueChange={(v: "Telehealth" | "In-Person") => setNewAppt({...newAppt, type: v})}>
                       <SelectTrigger>
                         <SelectValue placeholder="Select type" />
                       </SelectTrigger>
@@ -170,7 +170,7 @@ export default function AppointmentsPage() {
               </div>
               <DialogFooter>
                 <Button variant="outline" onClick={() => setIsDialogOpen(false)}>Cancel</Button>
-                <Button onClick={handleSchedule} disabled={!selectedDate}>Confirm Appointment</Button>
+                <Button onClick={handleSchedule} disabled={!selectedDate || !newAppt.doctor || !newAppt.time}>Confirm Appointment</Button>
               </DialogFooter>
             </DialogContent>
           </Dialog>
