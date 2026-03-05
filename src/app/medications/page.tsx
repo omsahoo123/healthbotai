@@ -13,15 +13,32 @@ import {
   ChevronRight,
   Clock,
   History,
-  CheckCircle2
+  CheckCircle2,
+  Archive,
+  RefreshCcw,
+  X,
+  PlusCircle
 } from "lucide-react"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { toast } from "@/hooks/use-toast"
+import { cn } from "@/lib/utils"
 
-const initialMeds = [
+type Medication = {
+  id: number
+  name: string
+  type: string
+  dose: string
+  frequency: string
+  reminders: string[]
+  nextDose: string
+  description: string
+  status: 'current' | 'history'
+}
+
+const initialMeds: Medication[] = [
   {
     id: 1,
     name: "Lisinopril",
@@ -30,7 +47,8 @@ const initialMeds = [
     frequency: "Once daily, morning",
     reminders: ["08:00 AM"],
     nextDose: "Tomorrow, 08:00 AM",
-    description: "Used to treat high blood pressure and heart failure."
+    description: "Used to treat high blood pressure and heart failure.",
+    status: 'current'
   },
   {
     id: 2,
@@ -40,7 +58,8 @@ const initialMeds = [
     frequency: "Twice daily with meals",
     reminders: ["01:00 PM", "07:00 PM"],
     nextDose: "Today, 07:00 PM",
-    description: "Helps control blood sugar levels in type 2 diabetics."
+    description: "Helps control blood sugar levels in type 2 diabetics.",
+    status: 'current'
   },
   {
     id: 3,
@@ -50,34 +69,59 @@ const initialMeds = [
     frequency: "Once daily, evening",
     reminders: ["09:00 PM"],
     nextDose: "Today, 09:00 PM",
-    description: "Lowers 'bad' cholesterol and fats in the blood."
+    description: "Lowers 'bad' cholesterol and fats in the blood.",
+    status: 'current'
   }
 ]
 
 export default function MedicationsPage() {
-  const [meds, setMeds] = useState(initialMeds)
-  const [isDialogOpen, setIsDialogOpen] = useState(false)
-  const [newMed, setNewMed] = useState({ name: "", dose: "", type: "", frequency: "" })
+  const [meds, setMeds] = useState<Medication[]>(initialMeds)
+  const [isAddDialogOpen, setIsAddDialogOpen] = useState(false)
+  const [isReminderDialogOpen, setIsReminderDialogOpen] = useState(false)
+  const [selectedMedForReminder, setSelectedMedForReminder] = useState<Medication | null>(null)
+  const [newReminderTime, setNewReminderTime] = useState("")
+  
+  const [newMed, setNewMed] = useState({ 
+    name: "", 
+    dose: "", 
+    type: "", 
+    frequency: "" 
+  })
 
   const handleAddMed = () => {
     if (!newMed.name || !newMed.dose) return
-    const med = {
-      id: meds.length + 1,
+    const med: Medication = {
+      id: Date.now(),
       name: newMed.name,
       dose: newMed.dose,
       type: newMed.type || "General",
       frequency: newMed.frequency || "As needed",
       reminders: [],
       nextDose: "Check back later",
-      description: "Added by patient."
+      description: "Added by patient.",
+      status: 'current'
     }
     setMeds([...meds, med])
-    setIsDialogOpen(false)
+    setIsAddDialogOpen(false)
     setNewMed({ name: "", dose: "", type: "", frequency: "" })
     toast({
       title: "Medication Added",
       description: `${newMed.name} has been added to your list.`,
     })
+  }
+
+  const toggleStatus = (id: number) => {
+    setMeds(prev => prev.map(m => {
+      if (m.id === id) {
+        const newStatus = m.status === 'current' ? 'history' : 'current'
+        toast({
+          title: newStatus === 'current' ? "Restored to Current" : "Moved to History",
+          description: `${m.name} has been updated.`,
+        })
+        return { ...m, status: newStatus }
+      }
+      return m
+    }))
   }
 
   const handleLogDose = (name: string) => {
@@ -86,6 +130,34 @@ export default function MedicationsPage() {
       description: `You've successfully logged your dose for ${name}.`,
     })
   }
+
+  const openReminderDialog = (med: Medication) => {
+    setSelectedMedForReminder(med)
+    setIsReminderDialogOpen(true)
+  }
+
+  const addReminder = () => {
+    if (!selectedMedForReminder || !newReminderTime) return
+    setMeds(prev => prev.map(m => {
+      if (m.id === selectedMedForReminder.id) {
+        return { ...m, reminders: [...m.reminders, newReminderTime].sort() }
+      }
+      return m
+    }))
+    setNewReminderTime("")
+  }
+
+  const removeReminder = (medId: number, time: string) => {
+    setMeds(prev => prev.map(m => {
+      if (m.id === medId) {
+        return { ...m, reminders: m.reminders.filter(r => r !== time) }
+      }
+      return m
+    }))
+  }
+
+  const currentMeds = meds.filter(m => m.status === 'current')
+  const historyMeds = meds.filter(m => m.status === 'history')
 
   return (
     <AppShell>
@@ -96,9 +168,9 @@ export default function MedicationsPage() {
             <p className="text-muted-foreground mt-1">Manage your prescriptions and daily adherence.</p>
           </div>
           
-          <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+          <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
             <DialogTrigger asChild>
-              <Button className="w-full sm:w-auto shadow-sm gap-2">
+              <Button className="w-full sm:w-auto shadow-sm gap-2 bg-primary hover:bg-primary/90">
                 <Plus className="h-4 w-4" /> Add Medication
               </Button>
             </DialogTrigger>
@@ -125,7 +197,7 @@ export default function MedicationsPage() {
                 </div>
               </div>
               <DialogFooter>
-                <Button variant="outline" onClick={() => setIsDialogOpen(false)}>Cancel</Button>
+                <Button variant="outline" onClick={() => setIsAddDialogOpen(false)}>Cancel</Button>
                 <Button onClick={handleAddMed}>Add to List</Button>
               </DialogFooter>
             </DialogContent>
@@ -140,98 +212,203 @@ export default function MedicationsPage() {
           </TabsList>
 
           <TabsContent value="current" className="space-y-6">
-            <div className="grid gap-4">
-              {meds.map((med) => (
-                <Card key={med.id} className="shadow-sm border-primary/10 hover:border-primary/30 transition-colors overflow-hidden">
-                  <div className="flex flex-col md:flex-row">
-                    <div className="md:w-64 p-6 bg-primary/5 flex flex-col justify-center border-b md:border-b-0 md:border-r border-primary/10">
-                      <div className="h-12 w-12 rounded-full bg-primary/10 text-primary flex items-center justify-center mb-4">
-                        <Pill className="h-6 w-6" />
+            {currentMeds.length > 0 ? (
+              <div className="grid gap-4">
+                {currentMeds.map((med) => (
+                  <Card key={med.id} className="shadow-sm border-primary/10 hover:border-primary/30 transition-colors overflow-hidden">
+                    <div className="flex flex-col md:flex-row">
+                      <div className="md:w-64 p-6 bg-primary/5 flex flex-col justify-center border-b md:border-b-0 md:border-r border-primary/10">
+                        <div className="h-12 w-12 rounded-full bg-primary/10 text-primary flex items-center justify-center mb-4">
+                          <Pill className="h-6 w-6" />
+                        </div>
+                        <h3 className="text-lg font-bold text-primary">{med.name}</h3>
+                        <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mt-1">{med.type}</p>
                       </div>
-                      <h3 className="text-lg font-bold text-primary">{med.name}</h3>
-                      <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mt-1">{med.type}</p>
+                      <div className="flex-1 p-6 space-y-4">
+                        <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
+                          <div className="space-y-1">
+                            <p className="text-xs text-muted-foreground uppercase font-semibold">Dosage</p>
+                            <p className="text-sm font-medium">{med.dose}</p>
+                          </div>
+                          <div className="space-y-1">
+                            <p className="text-xs text-muted-foreground uppercase font-semibold">Frequency</p>
+                            <p className="text-sm font-medium">{med.frequency}</p>
+                          </div>
+                          <div className="space-y-1">
+                            <p className="text-xs text-muted-foreground uppercase font-semibold">Next Dose</p>
+                            <Badge variant="outline" className="text-xs border-accent/20 bg-accent/5 text-accent flex w-fit items-center gap-1">
+                              <Clock className="h-3 w-3" /> {med.nextDose}
+                            </Badge>
+                          </div>
+                        </div>
+                        
+                        <div className="pt-4 border-t flex flex-col sm:flex-row items-center justify-between gap-4">
+                          <div className="flex items-center gap-2">
+                            <Button variant="ghost" size="sm" className="text-xs gap-1.5" onClick={() => toast({ title: "Education Portal", description: `Loading medical info for ${med.name}...` })}>
+                              <Info className="h-3.5 w-3.5" /> Info
+                            </Button>
+                            <Button 
+                              variant="ghost" 
+                              size="sm" 
+                              className="text-xs gap-1.5"
+                              onClick={() => openReminderDialog(med)}
+                            >
+                              <Bell className="h-3.5 w-3.5" /> Set Reminders
+                            </Button>
+                            <Button 
+                              variant="ghost" 
+                              size="sm" 
+                              className="text-xs gap-1.5 text-muted-foreground hover:text-destructive"
+                              onClick={() => toggleStatus(med.id)}
+                            >
+                              <Archive className="h-3.5 w-3.5" /> Move to History
+                            </Button>
+                          </div>
+                          <div className="flex gap-2 w-full sm:w-auto">
+                             <Button variant="outline" size="sm" className="flex-1 text-xs" onClick={() => handleLogDose(med.name)}>
+                              <CheckCircle2 className="h-3.5 w-3.5 mr-1.5" /> Log Dose
+                            </Button>
+                            <Button variant="outline" size="sm" className="flex-1 text-xs group">
+                              Details <ChevronRight className="h-3.5 w-3.5 ml-1 transition-transform group-hover:translate-x-1" />
+                            </Button>
+                          </div>
+                        </div>
+                      </div>
                     </div>
-                    <div className="flex-1 p-6 space-y-4">
-                      <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
-                        <div className="space-y-1">
-                          <p className="text-xs text-muted-foreground uppercase font-semibold">Dosage</p>
-                          <p className="text-sm font-medium">{med.dose}</p>
-                        </div>
-                        <div className="space-y-1">
-                          <p className="text-xs text-muted-foreground uppercase font-semibold">Frequency</p>
-                          <p className="text-sm font-medium">{med.frequency}</p>
-                        </div>
-                        <div className="space-y-1">
-                          <p className="text-xs text-muted-foreground uppercase font-semibold">Next Dose</p>
-                          <Badge variant="outline" className="text-xs border-accent/20 bg-accent/5 text-accent flex w-fit items-center gap-1">
-                            <Clock className="h-3 w-3" /> {med.nextDose}
-                          </Badge>
-                        </div>
-                      </div>
-                      
-                      <div className="pt-4 border-t flex flex-col sm:flex-row items-center justify-between gap-4">
-                        <div className="flex items-center gap-2">
-                          <Button variant="ghost" size="sm" className="text-xs gap-1.5" onClick={() => toast({ title: "Education Portal", description: `Loading medical info for ${med.name}...` })}>
-                            <Info className="h-3.5 w-3.5" /> Education
-                          </Button>
-                          <Button variant="ghost" size="sm" className="text-xs gap-1.5" onClick={() => toast({ title: "Reminders Set", description: `We will notify you for ${med.name}.` })}>
-                            <Bell className="h-3.5 w-3.5" /> Notifications
-                          </Button>
-                        </div>
-                        <div className="flex gap-2 w-full sm:w-auto">
-                           <Button variant="outline" size="sm" className="flex-1 text-xs" onClick={() => handleLogDose(med.name)}>
-                            <CheckCircle2 className="h-3.5 w-3.5 mr-1.5" /> Log Dose
-                          </Button>
-                          <Button variant="outline" size="sm" className="flex-1 text-xs group">
-                            Details <ChevronRight className="h-3.5 w-3.5 ml-1 transition-transform group-hover:translate-x-1" />
-                          </Button>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </Card>
-              ))}
-            </div>
+                  </Card>
+                ))}
+              </div>
+            ) : (
+              <div className="text-center p-12 bg-muted/10 rounded-2xl border-2 border-dashed">
+                <Pill className="h-12 w-12 text-muted-foreground mx-auto mb-4 opacity-20" />
+                <h3 className="font-semibold text-muted-foreground">No current medications</h3>
+                <p className="text-sm text-muted-foreground mt-1">Add a new prescription using the button above.</p>
+              </div>
+            )}
           </TabsContent>
 
+          <TabsContent value="history" className="space-y-6">
+            {historyMeds.length > 0 ? (
+              <div className="grid gap-4">
+                {historyMeds.map((med) => (
+                  <Card key={med.id} className="shadow-sm border-dashed border-muted-foreground/30 opacity-70">
+                    <CardContent className="p-6 flex items-center justify-between">
+                      <div className="flex items-center gap-4">
+                        <div className="h-10 w-10 rounded-full bg-muted flex items-center justify-center">
+                          <History className="h-5 w-5 text-muted-foreground" />
+                        </div>
+                        <div>
+                          <h3 className="font-bold">{med.name}</h3>
+                          <p className="text-xs text-muted-foreground">{med.type} • {med.dose}</p>
+                        </div>
+                      </div>
+                      <Button 
+                        variant="outline" 
+                        size="sm" 
+                        className="gap-2"
+                        onClick={() => toggleStatus(med.id)}
+                      >
+                        <RefreshCcw className="h-3.5 w-3.5" /> Restore
+                      </Button>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            ) : (
+              <div className="text-center p-12 bg-muted/10 rounded-2xl border-2 border-dashed">
+                <History className="h-12 w-12 text-muted-foreground mx-auto mb-4 opacity-20" />
+                <h3 className="font-semibold text-muted-foreground">No medication history found</h3>
+                <p className="text-sm text-muted-foreground mt-1">Previous prescriptions will appear here.</p>
+              </div>
+            )}
+          </TabsContent>
+          
           <TabsContent value="reminders" className="space-y-6">
              <Card className="shadow-sm">
               <CardHeader>
                 <CardTitle className="text-lg flex items-center gap-2">
                   <Bell className="h-5 w-5 text-primary" /> Daily Schedule
                 </CardTitle>
-                <CardDescription>Automatic reminders are sent to your phone via push notification.</CardDescription>
+                <CardDescription>Automatic reminders are sent to your phone for each medication.</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                {[
-                  { time: "08:00 AM", med: "Lisinopril", status: "Sent" },
-                  { time: "01:00 PM", med: "Metformin", status: "Sent" },
-                  { time: "07:00 PM", med: "Metformin", status: "Upcoming" },
-                  { time: "09:00 PM", med: "Atorvastatin", status: "Upcoming" },
-                ].map((reminder, i) => (
-                  <div key={i} className="flex items-center justify-between p-4 rounded-lg border bg-muted/20">
-                    <div className="flex items-center gap-4">
-                      <span className="text-sm font-bold text-muted-foreground">{reminder.time}</span>
-                      <div className="h-1 w-1 rounded-full bg-border" />
-                      <span className="font-medium">{reminder.med}</span>
-                    </div>
-                    <Badge variant={reminder.status === "Sent" ? "secondary" : "outline"} className={reminder.status === "Sent" ? "bg-accent/10 text-accent" : ""}>
-                      {reminder.status}
-                    </Badge>
+                {meds.filter(m => m.status === 'current' && m.reminders.length > 0).length > 0 ? (
+                  meds
+                    .filter(m => m.status === 'current')
+                    .flatMap(m => m.reminders.map(r => ({ time: r, med: m.name, medId: m.id })))
+                    .sort((a, b) => a.time.localeCompare(b.time))
+                    .map((reminder, i) => (
+                      <div key={i} className="flex items-center justify-between p-4 rounded-lg border bg-muted/20">
+                        <div className="flex items-center gap-4">
+                          <span className="text-sm font-bold text-muted-foreground">{reminder.time}</span>
+                          <div className="h-1 w-1 rounded-full bg-border" />
+                          <span className="font-medium">{reminder.med}</span>
+                        </div>
+                        <Badge variant="outline" className="bg-accent/10 text-accent">
+                          Upcoming
+                        </Badge>
+                      </div>
+                    ))
+                ) : (
+                  <div className="text-center py-8 text-muted-foreground text-sm">
+                    No active reminders set. Click "Set Reminders" on a medication card.
                   </div>
-                ))}
+                )}
               </CardContent>
             </Card>
           </TabsContent>
-          
-          <TabsContent value="history">
-            <div className="text-center p-12 bg-muted/10 rounded-2xl border-2 border-dashed">
-              <History className="h-12 w-12 text-muted-foreground mx-auto mb-4 opacity-20" />
-              <h3 className="font-semibold text-muted-foreground">No medication history found</h3>
-              <p className="text-sm text-muted-foreground mt-1">Previous prescriptions will appear here.</p>
-            </div>
-          </TabsContent>
         </Tabs>
+
+        {/* Reminder Management Dialog */}
+        <Dialog open={isReminderDialogOpen} onOpenChange={setIsReminderDialogOpen}>
+          <DialogContent className="sm:max-w-md">
+            <DialogHeader>
+              <DialogTitle>Manage Reminders: {selectedMedForReminder?.name}</DialogTitle>
+              <DialogDescription>
+                Add or remove daily notification times for this medication.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4 py-4">
+              <div className="flex items-end gap-2">
+                <div className="grid gap-2 flex-1">
+                  <Label htmlFor="time">Add Reminder Time</Label>
+                  <Input 
+                    id="time" 
+                    type="time" 
+                    value={newReminderTime} 
+                    onChange={(e) => setNewReminderTime(e.target.value)} 
+                  />
+                </div>
+                <Button onClick={addReminder} disabled={!newReminderTime}>
+                  <PlusCircle className="h-4 w-4 mr-2" /> Add
+                </Button>
+              </div>
+
+              <div className="space-y-2">
+                <Label>Current Reminders</Label>
+                <div className="flex flex-wrap gap-2">
+                  {selectedMedForReminder?.reminders.map((time, idx) => (
+                    <Badge key={idx} variant="secondary" className="px-3 py-1 flex items-center gap-2">
+                      {time}
+                      <button 
+                        onClick={() => removeReminder(selectedMedForReminder.id, time)}
+                        className="hover:text-destructive"
+                      >
+                        <X className="h-3 w-3" />
+                      </button>
+                    </Badge>
+                  ))}
+                  {(!selectedMedForReminder?.reminders || selectedMedForReminder.reminders.length === 0) && (
+                    <p className="text-xs text-muted-foreground">No reminders set.</p>
+                  )}
+                </div>
+              </div>
+            </div>
+            <DialogFooter>
+              <Button onClick={() => setIsReminderDialogOpen(false)}>Done</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </div>
     </AppShell>
   )
