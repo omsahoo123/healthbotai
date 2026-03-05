@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { 
-  Calendar, 
+  Calendar as CalendarIcon, 
   Clock, 
   Video, 
   MapPin, 
@@ -22,6 +22,10 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, Dialog
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Calendar } from "@/components/ui/calendar"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { format } from "date-fns"
+import { cn } from "@/lib/utils"
 
 const initialAppointments = [
   {
@@ -49,22 +53,22 @@ const initialAppointments = [
 export default function AppointmentsPage() {
   const [appointments, setAppointments] = useState(initialAppointments)
   const [isDialogOpen, setIsDialogOpen] = useState(false)
+  const [selectedDate, setSelectedDate] = useState<Date>()
   const [newAppt, setNewAppt] = useState({
     doctor: "",
     specialty: "",
     type: "Telehealth",
     time: "",
-    date: ""
   })
 
   const handleSchedule = () => {
-    if (!newAppt.doctor || !newAppt.time || !newAppt.date) return
+    if (!newAppt.doctor || !newAppt.time || !selectedDate) return
 
     const appt = {
       id: appointments.length + 1,
       doctor: newAppt.doctor,
       specialty: newAppt.specialty || "General Medicine",
-      date: newAppt.date,
+      date: format(selectedDate, "PPP"),
       time: newAppt.time,
       type: newAppt.type,
       status: "Confirmed",
@@ -73,7 +77,8 @@ export default function AppointmentsPage() {
 
     setAppointments([appt, ...appointments])
     setIsDialogOpen(false)
-    setNewAppt({ doctor: "", specialty: "", type: "Telehealth", time: "", date: "" })
+    setNewAppt({ doctor: "", specialty: "", type: "Telehealth", time: "" })
+    setSelectedDate(undefined)
   }
 
   return (
@@ -115,14 +120,29 @@ export default function AppointmentsPage() {
                   />
                 </div>
                 <div className="grid gap-2">
-                  <Label htmlFor="date">Date</Label>
-                  <Input 
-                    id="date" 
-                    type="text"
-                    value={newAppt.date} 
-                    onChange={(e) => setNewAppt({...newAppt, date: e.target.value})}
-                    placeholder="e.g. Oct 25, 2024" 
-                  />
+                  <Label>Date</Label>
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant={"outline"}
+                        className={cn(
+                          "w-full justify-start text-left font-normal",
+                          !selectedDate && "text-muted-foreground"
+                        )}
+                      >
+                        <CalendarIcon className="mr-2 h-4 w-4" />
+                        {selectedDate ? format(selectedDate, "PPP") : <span>Pick a date</span>}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="start">
+                      <Calendar
+                        mode="single"
+                        selected={selectedDate}
+                        onSelect={setSelectedDate}
+                        initialFocus
+                      />
+                    </PopoverContent>
+                  </Popover>
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="grid gap-2">
@@ -150,7 +170,7 @@ export default function AppointmentsPage() {
               </div>
               <DialogFooter>
                 <Button variant="outline" onClick={() => setIsDialogOpen(false)}>Cancel</Button>
-                <Button onClick={handleSchedule}>Confirm Appointment</Button>
+                <Button onClick={handleSchedule} disabled={!selectedDate}>Confirm Appointment</Button>
               </DialogFooter>
             </DialogContent>
           </Dialog>
@@ -158,7 +178,7 @@ export default function AppointmentsPage() {
 
         <div className="space-y-6">
           <h2 className="text-xl font-semibold flex items-center gap-2">
-            <Calendar className="h-5 w-5 text-primary" /> Upcoming Visits
+            <CalendarIcon className="h-5 w-5 text-primary" /> Upcoming Visits
           </h2>
           <div className="space-y-4">
             {appointments.map((appt) => (
