@@ -1,7 +1,7 @@
 
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { AppShell } from "@/components/layout/app-shell"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -77,6 +77,7 @@ const initialMeds: Medication[] = [
 
 export default function MedicationsPage() {
   const [meds, setMeds] = useState<Medication[]>(initialMeds)
+  const [isLoaded, setIsLoaded] = useState(false)
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false)
   const [isReminderDialogOpen, setIsReminderDialogOpen] = useState(false)
   const [selectedMedForReminder, setSelectedMedForReminder] = useState<Medication | null>(null)
@@ -88,6 +89,24 @@ export default function MedicationsPage() {
     type: "", 
     frequency: "" 
   })
+
+  useEffect(() => {
+    const saved = localStorage.getItem('detailed_meds')
+    if (saved) {
+      try {
+        setMeds(JSON.parse(saved))
+      } catch (e) {
+        console.error("Error parsing detailed meds", e)
+      }
+    }
+    setIsLoaded(true)
+  }, [])
+
+  useEffect(() => {
+    if (isLoaded) {
+      localStorage.setItem('detailed_meds', JSON.stringify(meds))
+    }
+  }, [meds, isLoaded])
 
   const formatTime = (time: string) => {
     if (!time) return "";
@@ -133,10 +152,13 @@ export default function MedicationsPage() {
 
     setMeds(prev => prev.map(m => m.id === id ? { ...m, status: newStatus } : m));
 
-    toast({
-      title,
-      description: `${med.name} has been updated.`,
-    });
+    // Side effect handled outside of state update to avoid Toaster warnings
+    setTimeout(() => {
+      toast({
+        title,
+        description: `${med.name} has been updated.`,
+      });
+    }, 0);
   }
 
   const handleLogDose = (name: string) => {
@@ -154,15 +176,17 @@ export default function MedicationsPage() {
   const addReminder = () => {
     if (!selectedMedForReminder || !newReminderTime) return
     
-    setMeds(prev => prev.map(m => {
+    const updatedMeds = meds.map(m => {
       if (m.id === selectedMedForReminder.id) {
         const updatedReminders = [...m.reminders, newReminderTime].sort();
         return { ...m, reminders: updatedReminders }
       }
       return m
-    }))
+    });
 
-    // Update the local dialog state as well to reflect immediately
+    setMeds(updatedMeds);
+
+    // Update the local dialog state as well
     setSelectedMedForReminder(prev => prev ? { 
       ...prev, 
       reminders: [...prev.reminders, newReminderTime].sort() 
@@ -172,12 +196,14 @@ export default function MedicationsPage() {
   }
 
   const removeReminder = (medId: number, time: string) => {
-    setMeds(prev => prev.map(m => {
+    const updatedMeds = meds.map(m => {
       if (m.id === medId) {
         return { ...m, reminders: m.reminders.filter(r => r !== time) }
       }
       return m
-    }))
+    });
+
+    setMeds(updatedMeds);
 
     // Update the local dialog state as well
     setSelectedMedForReminder(prev => prev ? { 

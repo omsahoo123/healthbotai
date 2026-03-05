@@ -1,6 +1,7 @@
+
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { AppShell } from "@/components/layout/app-shell"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -19,12 +20,33 @@ import {
 import Link from "next/link"
 import { cn } from "@/lib/utils"
 
+const initialMeds = [
+  { id: 1, name: "Lisinopril", dose: "10mg", time: "8:00 AM", taken: true },
+  { id: 2, name: "Metformin", dose: "500mg", time: "1:00 PM", taken: false },
+  { id: 3, name: "Multivitamin", dose: " tablet", time: "8:00 PM", taken: false },
+]
+
 export default function Dashboard() {
-  const [meds, setMeds] = useState([
-    { id: 1, name: "Lisinopril", dose: "10mg", time: "8:00 AM", taken: true },
-    { id: 2, name: "Metformin", dose: "500mg", time: "1:00 PM", taken: false },
-    { id: 3, name: "Multivitamin", dose: " tablet", time: "8:00 PM", taken: false },
-  ])
+  const [meds, setMeds] = useState(initialMeds)
+  const [isLoaded, setIsLoaded] = useState(false)
+
+  useEffect(() => {
+    const saved = localStorage.getItem('dashboard_meds')
+    if (saved) {
+      try {
+        setMeds(JSON.parse(saved))
+      } catch (e) {
+        console.error("Error parsing dashboard meds", e)
+      }
+    }
+    setIsLoaded(true)
+  }, [])
+
+  useEffect(() => {
+    if (isLoaded) {
+      localStorage.setItem('dashboard_meds', JSON.stringify(meds))
+    }
+  }, [meds, isLoaded])
 
   const toggleMed = (id: number) => {
     setMeds(meds.map(m => m.id === id ? { ...m, taken: !m.taken } : m))

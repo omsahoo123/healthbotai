@@ -1,6 +1,7 @@
+
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import Link from "next/link"
 import { AppShell } from "@/components/layout/app-shell"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -11,7 +12,6 @@ import {
   Clock, 
   Video, 
   MapPin, 
-  User, 
   Plus, 
   ChevronRight, 
   AlertCircle,
@@ -52,6 +52,7 @@ const initialAppointments = [
 
 export default function AppointmentsPage() {
   const [appointments, setAppointments] = useState(initialAppointments)
+  const [isLoaded, setIsLoaded] = useState(false)
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [selectedDate, setSelectedDate] = useState<Date>()
   const [newAppt, setNewAppt] = useState({
@@ -61,11 +62,29 @@ export default function AppointmentsPage() {
     time: "",
   })
 
+  useEffect(() => {
+    const saved = localStorage.getItem('appointments')
+    if (saved) {
+      try {
+        setAppointments(JSON.parse(saved))
+      } catch (e) {
+        console.error("Error parsing appointments", e)
+      }
+    }
+    setIsLoaded(true)
+  }, [])
+
+  useEffect(() => {
+    if (isLoaded) {
+      localStorage.setItem('appointments', JSON.stringify(appointments))
+    }
+  }, [appointments, isLoaded])
+
   const handleSchedule = () => {
     if (!newAppt.doctor || !newAppt.time || !selectedDate) return
 
     const appt = {
-      id: appointments.length + 1,
+      id: Date.now(),
       doctor: newAppt.doctor,
       specialty: newAppt.specialty || "General Medicine",
       date: format(selectedDate, "PPP"),
@@ -231,6 +250,11 @@ export default function AppointmentsPage() {
                 </CardContent>
               </Card>
             ))}
+            {appointments.length === 0 && (
+              <div className="text-center p-12 border-2 border-dashed rounded-xl bg-muted/5">
+                <p className="text-muted-foreground">No upcoming appointments scheduled.</p>
+              </div>
+            )}
           </div>
 
           <div className="p-6 rounded-2xl bg-primary/5 border border-primary/10 flex gap-4 items-center">
