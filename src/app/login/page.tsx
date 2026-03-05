@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
-import { ShieldCheck, Loader2, AlertCircle } from "lucide-react"
+import { ShieldCheck, Loader2, AlertCircle, Info } from "lucide-react"
 import { toast } from "@/hooks/use-toast"
 
 export default function LoginPage() {
@@ -60,6 +60,12 @@ export default function LoginPage() {
           </CardHeader>
           <form onSubmit={handleLogin}>
             <CardContent className="space-y-4">
+              <div className="p-3 rounded-lg bg-primary/5 border border-primary/10 flex gap-2 items-center mb-2">
+                <Info className="h-4 w-4 text-primary shrink-0" />
+                <p className="text-[11px] text-primary/80 leading-tight">
+                  For this demo, you can use <strong>any</strong> email and password to log in.
+                </p>
+              </div>
               <div className="space-y-2">
                 <Label htmlFor="email">Email Address</Label>
                 <Input 
