@@ -1,3 +1,6 @@
+"use client"
+
+import { useState } from "react"
 import { AppShell } from "@/components/layout/app-shell"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -17,12 +20,22 @@ import Link from "next/link"
 import { cn } from "@/lib/utils"
 
 export default function Dashboard() {
+  const [meds, setMeds] = useState([
+    { id: 1, name: "Lisinopril", dose: "10mg", time: "8:00 AM", taken: true },
+    { id: 2, name: "Metformin", dose: "500mg", time: "1:00 PM", taken: false },
+    { id: 3, name: "Multivitamin", dose: "1 tablet", time: "8:00 PM", taken: false },
+  ])
+
+  const toggleMed = (id: number) => {
+    setMeds(meds.map(m => m.id === id ? { ...m, taken: !m.taken } : m))
+  }
+
   return (
     <AppShell>
       <div className="space-y-8">
         <div>
-          <h1 className="text-3xl font-bold font-headline text-foreground">Welcome back, Jane</h1>
-          <p className="text-muted-foreground mt-1">Here is a quick overview of your health status and upcoming tasks.</p>
+          <h1 className="text-3xl font-bold font-headline text-foreground text-primary">Welcome back, Jane</h1>
+          <p className="text-muted-foreground mt-1 text-primary">Here is a quick overview of your health status and upcoming tasks.</p>
         </div>
 
         {/* Vital Stats */}
@@ -79,7 +92,7 @@ export default function Dashboard() {
 
         <div className="grid gap-6 md:grid-cols-2">
           {/* Upcoming Appointment */}
-          <Card className="shadow-sm border-none bg-primary text-primary-foreground overflow-hidden">
+          <Card className="shadow-sm border-none bg-primary text-primary-foreground overflow-hidden relative">
             <div className="absolute top-0 right-0 p-8 opacity-10">
               <Calendar className="h-32 w-32" />
             </div>
@@ -103,7 +116,7 @@ export default function Dashboard() {
           </Card>
 
           {/* AI Helper Quick Access */}
-          <Card className="shadow-sm border-none bg-accent text-accent-foreground overflow-hidden">
+          <Card className="shadow-sm border-none bg-accent text-accent-foreground overflow-hidden relative">
             <div className="absolute top-0 right-0 p-8 opacity-10">
               <MessageSquare className="h-32 w-32" />
             </div>
@@ -138,12 +151,8 @@ export default function Dashboard() {
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                {[
-                  { name: "Lisinopril", dose: "10mg", time: "8:00 AM", taken: true },
-                  { name: "Metformin", dose: "500mg", time: "1:00 PM", taken: false },
-                  { name: "Multivitamin", dose: "1 tablet", time: "8:00 PM", taken: false },
-                ].map((med, i) => (
-                  <div key={i} className="flex items-center justify-between p-4 rounded-lg border bg-muted/30">
+                {meds.map((med) => (
+                  <div key={med.id} className="flex items-center justify-between p-4 rounded-lg border bg-muted/30">
                     <div className="flex items-center gap-4">
                       <div className={cn(
                         "h-10 w-10 rounded-full flex items-center justify-center",
@@ -157,9 +166,9 @@ export default function Dashboard() {
                       </div>
                     </div>
                     {med.taken ? (
-                      <Badge variant="secondary" className="bg-accent/20 text-accent hover:bg-accent/20">Taken</Badge>
+                      <Badge variant="secondary" className="bg-accent/20 text-accent hover:bg-accent/20 cursor-pointer" onClick={() => toggleMed(med.id)}>Taken</Badge>
                     ) : (
-                      <Button size="sm" variant="outline">Mark Taken</Button>
+                      <Button size="sm" variant="outline" onClick={() => toggleMed(med.id)}>Mark Taken</Button>
                     )}
                   </div>
                 ))}

@@ -1,5 +1,6 @@
 "use client"
 
+import { useState } from "react"
 import { AppShell } from "@/components/layout/app-shell"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -16,9 +17,13 @@ import {
   History
 } from "lucide-react"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
 
-const currentMeds = [
+const initialMeds = [
   {
+    id: 1,
     name: "Lisinopril",
     type: "Blood Pressure",
     dose: "10mg",
@@ -28,6 +33,7 @@ const currentMeds = [
     description: "Used to treat high blood pressure and heart failure."
   },
   {
+    id: 2,
     name: "Metformin",
     type: "Diabetes",
     dose: "500mg",
@@ -37,6 +43,7 @@ const currentMeds = [
     description: "Helps control blood sugar levels in type 2 diabetics."
   },
   {
+    id: 3,
     name: "Atorvastatin",
     type: "Cholesterol",
     dose: "20mg",
@@ -48,6 +55,24 @@ const currentMeds = [
 ]
 
 export default function MedicationsPage() {
+  const [meds, setMeds] = useState(initialMeds)
+  const [isDialogOpen, setIsDialogOpen] = useState(false)
+  const [newMed, setNewMed] = useState({ name: "", dose: "", type: "", frequency: "" })
+
+  const handleAddMed = () => {
+    if (!newMed.name || !newMed.dose) return
+    const med = {
+      id: meds.length + 1,
+      ...newMed,
+      reminders: [],
+      nextDose: "Scheduling...",
+      description: "Added by patient."
+    }
+    setMeds([...meds, med])
+    setIsDialogOpen(false)
+    setNewMed({ name: "", dose: "", type: "", frequency: "" })
+  }
+
   return (
     <AppShell>
       <div className="max-w-5xl mx-auto space-y-8">
@@ -56,9 +81,41 @@ export default function MedicationsPage() {
             <h1 className="text-3xl font-bold font-headline text-foreground">Medications</h1>
             <p className="text-muted-foreground mt-1">Manage your prescriptions and daily adherence.</p>
           </div>
-          <Button className="w-full sm:w-auto shadow-sm gap-2">
-            <Plus className="h-4 w-4" /> Add Medication
-          </Button>
+          
+          <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+            <DialogTrigger asChild>
+              <Button className="w-full sm:w-auto shadow-sm gap-2">
+                <Plus className="h-4 w-4" /> Add Medication
+              </Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Add New Medication</DialogTitle>
+              </DialogHeader>
+              <div className="grid gap-4 py-4">
+                <div className="grid gap-2">
+                  <Label htmlFor="name">Medication Name</Label>
+                  <Input id="name" value={newMed.name} onChange={(e) => setNewMed({...newMed, name: e.target.value})} />
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="dose">Dosage (e.g. 10mg)</Label>
+                  <Input id="dose" value={newMed.dose} onChange={(e) => setNewMed({...newMed, dose: e.target.value})} />
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="type">Condition (e.g. Blood Pressure)</Label>
+                  <Input id="type" value={newMed.type} onChange={(e) => setNewMed({...newMed, type: e.target.value})} />
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="freq">Frequency (e.g. Once daily)</Label>
+                  <Input id="freq" value={newMed.frequency} onChange={(e) => setNewMed({...newMed, frequency: e.target.value})} />
+                </div>
+              </div>
+              <DialogFooter>
+                <Button variant="outline" onClick={() => setIsDialogOpen(false)}>Cancel</Button>
+                <Button onClick={handleAddMed}>Add to List</Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
         </div>
 
         <Tabs defaultValue="current" className="space-y-6">
@@ -70,8 +127,8 @@ export default function MedicationsPage() {
 
           <TabsContent value="current" className="space-y-6">
             <div className="grid gap-4">
-              {currentMeds.map((med, i) => (
-                <Card key={i} className="shadow-sm border-primary/10 hover:border-primary/30 transition-colors overflow-hidden">
+              {meds.map((med) => (
+                <Card key={med.id} className="shadow-sm border-primary/10 hover:border-primary/30 transition-colors overflow-hidden">
                   <div className="flex flex-col md:flex-row">
                     <div className="md:w-64 p-6 bg-primary/5 flex flex-col justify-center border-b md:border-b-0 md:border-r border-primary/10">
                       <div className="h-12 w-12 rounded-full bg-primary/10 text-primary flex items-center justify-center mb-4">

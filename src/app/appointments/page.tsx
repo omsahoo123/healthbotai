@@ -16,10 +16,15 @@ import {
   ChevronRight, 
   AlertCircle,
   MoreVertical,
-  Phone
+  Phone,
+  X
 } from "lucide-react"
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 
-const appointments = [
+const initialAppointments = [
   {
     id: 1,
     doctor: "Dr. Sarah Jenkins",
@@ -44,6 +49,33 @@ const appointments = [
 
 export default function AppointmentsPage() {
   const [date, setDate] = useState<Date | undefined>(new Date())
+  const [appointments, setAppointments] = useState(initialAppointments)
+  const [isDialogOpen, setIsDialogOpen] = useState(false)
+  const [newAppt, setNewAppt] = useState({
+    doctor: "",
+    specialty: "",
+    type: "Telehealth",
+    time: ""
+  })
+
+  const handleSchedule = () => {
+    if (!newAppt.doctor || !newAppt.time || !date) return
+
+    const appt = {
+      id: appointments.length + 1,
+      doctor: newAppt.doctor,
+      specialty: newAppt.specialty || "General Medicine",
+      date: date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+      time: newAppt.time,
+      type: newAppt.type,
+      status: "Confirmed",
+      image: `https://picsum.photos/seed/${appointments.length + 5}/100/100`
+    }
+
+    setAppointments([appt, ...appointments])
+    setIsDialogOpen(false)
+    setNewAppt({ doctor: "", specialty: "", type: "Telehealth", time: "" })
+  }
 
   return (
     <AppShell>
@@ -53,9 +85,66 @@ export default function AppointmentsPage() {
             <h1 className="text-3xl font-bold font-headline text-foreground">Appointments</h1>
             <p className="text-muted-foreground mt-1">Manage your telehealth and in-person visits.</p>
           </div>
-          <Button className="w-full sm:w-auto shadow-sm gap-2 bg-accent hover:bg-accent/90">
-            <Plus className="h-4 w-4" /> Schedule Visit
-          </Button>
+          
+          <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+            <DialogTrigger asChild>
+              <Button className="w-full sm:w-auto shadow-sm gap-2 bg-accent hover:bg-accent/90">
+                <Plus className="h-4 w-4" /> Schedule Visit
+              </Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Schedule a New Visit</DialogTitle>
+              </DialogHeader>
+              <div className="grid gap-4 py-4">
+                <div className="grid gap-2">
+                  <Label htmlFor="doctor">Doctor Name</Label>
+                  <Input 
+                    id="doctor" 
+                    value={newAppt.doctor} 
+                    onChange={(e) => setNewAppt({...newAppt, doctor: e.target.value})}
+                    placeholder="e.g. Dr. Alice Smith" 
+                  />
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="specialty">Specialty</Label>
+                  <Input 
+                    id="specialty" 
+                    value={newAppt.specialty} 
+                    onChange={(e) => setNewAppt({...newAppt, specialty: e.target.value})}
+                    placeholder="e.g. Pediatrics" 
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="grid gap-2">
+                    <Label>Visit Type</Label>
+                    <Select value={newAppt.type} onValueChange={(v) => setNewAppt({...newAppt, type: v})}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select type" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="Telehealth">Telehealth</SelectItem>
+                        <SelectItem value="In-Person">In-Person</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="time">Time</Label>
+                    <Input 
+                      id="time" 
+                      value={newAppt.time} 
+                      onChange={(e) => setNewAppt({...newAppt, time: e.target.value})}
+                      placeholder="e.g. 09:00 AM" 
+                    />
+                  </div>
+                </div>
+              </div>
+              <DialogFooter>
+                <Button variant="outline" onClick={() => setIsDialogOpen(false)}>Cancel</Button>
+                <Button onClick={handleSchedule}>Confirm Appointment</Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
         </div>
 
         <div className="grid gap-8 lg:grid-cols-3">
@@ -114,6 +203,12 @@ export default function AppointmentsPage() {
                   </CardContent>
                 </Card>
               ))}
+              {appointments.length === 0 && (
+                <div className="text-center py-12 border-2 border-dashed rounded-xl">
+                  <Calendar className="h-12 w-12 text-muted-foreground mx-auto mb-4 opacity-20" />
+                  <p className="text-muted-foreground">No appointments scheduled.</p>
+                </div>
+              )}
             </div>
 
             <div className="p-6 rounded-2xl bg-primary/5 border border-primary/10 flex gap-4 items-center">
@@ -124,8 +219,8 @@ export default function AppointmentsPage() {
                 <h4 className="font-bold text-primary">Need urgent care?</h4>
                 <p className="text-sm text-muted-foreground">Use our AI Symptom Checker for instant triage assessment or call our 24/7 nurse line.</p>
                 <div className="flex gap-4 mt-3">
-                  <Button variant="link" className="p-0 h-auto text-primary text-sm font-bold flex items-center gap-1">
-                    Start AI Triage <ChevronRight className="h-4 w-4" />
+                  <Button variant="link" asChild className="p-0 h-auto text-primary text-sm font-bold flex items-center gap-1">
+                    <Link href="/chat">Start AI Triage <ChevronRight className="h-4 w-4" /></Link>
                   </Button>
                   <Button variant="link" className="p-0 h-auto text-primary text-sm font-bold flex items-center gap-1">
                     Call Nurse <Phone className="h-3 w-3 ml-1" />
