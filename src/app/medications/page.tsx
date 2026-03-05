@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState } from "react"
@@ -45,7 +46,7 @@ const initialMeds: Medication[] = [
     type: "Blood Pressure",
     dose: "10mg",
     frequency: "Once daily, morning",
-    reminders: ["08:00 AM"],
+    reminders: ["08:00"],
     nextDose: "Tomorrow, 08:00 AM",
     description: "Used to treat high blood pressure and heart failure.",
     status: 'current'
@@ -56,7 +57,7 @@ const initialMeds: Medication[] = [
     type: "Diabetes",
     dose: "500mg",
     frequency: "Twice daily with meals",
-    reminders: ["01:00 PM", "07:00 PM"],
+    reminders: ["13:00", "19:00"],
     nextDose: "Today, 07:00 PM",
     description: "Helps control blood sugar levels in type 2 diabetics.",
     status: 'current'
@@ -67,7 +68,7 @@ const initialMeds: Medication[] = [
     type: "Cholesterol",
     dose: "20mg",
     frequency: "Once daily, evening",
-    reminders: ["09:00 PM"],
+    reminders: ["21:00"],
     nextDose: "Today, 09:00 PM",
     description: "Lowers 'bad' cholesterol and fats in the blood.",
     status: 'current'
@@ -87,6 +88,20 @@ export default function MedicationsPage() {
     type: "", 
     frequency: "" 
   })
+
+  const formatTime = (time: string) => {
+    if (!time) return "";
+    // If it already contains AM/PM, it's likely pre-formatted legacy data
+    if (time.includes('AM') || time.includes('PM')) return time;
+    
+    const [h, m] = time.split(':');
+    if (!h || !m) return time;
+    
+    const hours = parseInt(h);
+    const suffix = hours >= 12 ? 'PM' : 'AM';
+    const hours12 = hours % 12 || 12;
+    return `${hours12}:${m} ${suffix}`;
+  };
 
   const handleAddMed = () => {
     if (!newMed.name || !newMed.dose) return
@@ -140,6 +155,7 @@ export default function MedicationsPage() {
     if (!selectedMedForReminder || !newReminderTime) return
     setMeds(prev => prev.map(m => {
       if (m.id === selectedMedForReminder.id) {
+        // Storing in 24h format HH:mm for easy sorting
         return { ...m, reminders: [...m.reminders, newReminderTime].sort() }
       }
       return m
@@ -340,7 +356,7 @@ export default function MedicationsPage() {
                     .map((reminder, i) => (
                       <div key={i} className="flex items-center justify-between p-4 rounded-lg border bg-muted/20">
                         <div className="flex items-center gap-4">
-                          <span className="text-sm font-bold text-muted-foreground">{reminder.time}</span>
+                          <span className="text-sm font-bold text-muted-foreground">{formatTime(reminder.time)}</span>
                           <div className="h-1 w-1 rounded-full bg-border" />
                           <span className="font-medium">{reminder.med}</span>
                         </div>
@@ -389,7 +405,7 @@ export default function MedicationsPage() {
                 <div className="flex flex-wrap gap-2">
                   {selectedMedForReminder?.reminders.map((time, idx) => (
                     <Badge key={idx} variant="secondary" className="px-3 py-1 flex items-center gap-2">
-                      {time}
+                      {formatTime(time)}
                       <button 
                         onClick={() => removeReminder(selectedMedForReminder.id, time)}
                         className="hover:text-destructive"
