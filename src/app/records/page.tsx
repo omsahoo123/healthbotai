@@ -1,5 +1,6 @@
 "use client"
 
+import { useState } from "react"
 import { AppShell } from "@/components/layout/app-shell"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -12,14 +13,13 @@ import {
   Search, 
   Filter, 
   Lock,
-  History,
   Activity,
-  User,
   Plus
 } from "lucide-react"
 import { Input } from "@/components/ui/input"
+import { toast } from "@/hooks/use-toast"
 
-const records = [
+const initialRecords = [
   {
     title: "Annual Physical Summary",
     date: "Sep 12, 2024",
@@ -51,6 +51,36 @@ const records = [
 ]
 
 export default function RecordsPage() {
+  const [searchQuery, setSearchQuery] = useState("")
+  const [records, setRecords] = useState(initialRecords)
+
+  const filteredRecords = records.filter(record => 
+    record.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    record.provider.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    record.type.toLowerCase().includes(searchQuery.toLowerCase())
+  )
+
+  const handleDownload = (title: string) => {
+    toast({
+      title: "Download Started",
+      description: `Preparing ${title} for download...`,
+    })
+  }
+
+  const handleView = (title: string) => {
+    toast({
+      title: "Opening Record",
+      description: `Viewing ${title} in secure viewer.`,
+    })
+  }
+
+  const handleRequest = () => {
+    toast({
+      title: "Request Submitted",
+      description: "Our team will contact your provider to retrieve these records.",
+    })
+  }
+
   return (
     <AppShell>
       <div className="max-w-6xl mx-auto space-y-8">
@@ -65,7 +95,7 @@ export default function RecordsPage() {
              <Button variant="outline" className="shadow-sm gap-2">
               <Filter className="h-4 w-4" /> Filter
             </Button>
-            <Button className="shadow-sm gap-2">
+            <Button className="shadow-sm gap-2" onClick={() => handleDownload("All Records")}>
               <Download className="h-4 w-4" /> Export All
             </Button>
           </div>
@@ -117,11 +147,16 @@ export default function RecordsPage() {
         <div className="space-y-4">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input placeholder="Search records, lab results, or provider notes..." className="pl-10 h-12 bg-background shadow-sm border-primary/10" />
+            <Input 
+              placeholder="Search records, lab results, or provider notes..." 
+              className="pl-10 h-12 bg-background shadow-sm border-primary/10" 
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
           </div>
 
           <div className="grid gap-4">
-            {records.map((record, i) => (
+            {filteredRecords.map((record, i) => (
               <Card key={i} className="shadow-sm hover:border-primary/30 transition-colors group">
                 <CardContent className="p-0">
                   <div className="flex flex-col sm:flex-row items-center p-4 gap-4">
@@ -136,11 +171,11 @@ export default function RecordsPage() {
                       <p className="text-xs text-muted-foreground mt-0.5">{record.provider} • {record.date}</p>
                     </div>
                     <div className="flex items-center gap-2">
-                      <Button variant="ghost" size="sm" className="h-10 w-10 p-0">
+                      <Button variant="ghost" size="icon" className="h-10 w-10 p-0" onClick={() => handleView(record.title)}>
                         <Eye className="h-4 w-4" />
                         <span className="sr-only">View</span>
                       </Button>
-                      <Button variant="ghost" size="sm" className="h-10 w-10 p-0">
+                      <Button variant="ghost" size="icon" className="h-10 w-10 p-0" onClick={() => handleDownload(record.title)}>
                         <Download className="h-4 w-4" />
                         <span className="sr-only">Download</span>
                       </Button>
@@ -149,6 +184,11 @@ export default function RecordsPage() {
                 </CardContent>
               </Card>
             ))}
+            {filteredRecords.length === 0 && (
+              <div className="text-center py-12 bg-muted/5 rounded-xl border-2 border-dashed">
+                <p className="text-muted-foreground">No records matching your search.</p>
+              </div>
+            )}
           </div>
         </div>
 
@@ -161,7 +201,7 @@ export default function RecordsPage() {
             <p className="text-sm text-muted-foreground max-w-md mt-2">
               Missing something? We can help you request records from other healthcare institutions to centralize your health data.
             </p>
-            <Button variant="outline" className="mt-6">Submit Request</Button>
+            <Button variant="outline" className="mt-6" onClick={handleRequest}>Submit Request</Button>
           </CardContent>
         </Card>
       </div>

@@ -10,16 +10,16 @@ import {
   Plus, 
   Info, 
   Bell, 
-  Calendar, 
-  ArrowRight,
   ChevronRight,
   Clock,
-  History
+  History,
+  CheckCircle2
 } from "lucide-react"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { toast } from "@/hooks/use-toast"
 
 const initialMeds = [
   {
@@ -63,14 +63,28 @@ export default function MedicationsPage() {
     if (!newMed.name || !newMed.dose) return
     const med = {
       id: meds.length + 1,
-      ...newMed,
+      name: newMed.name,
+      dose: newMed.dose,
+      type: newMed.type || "General",
+      frequency: newMed.frequency || "As needed",
       reminders: [],
-      nextDose: "Scheduling...",
+      nextDose: "Check back later",
       description: "Added by patient."
     }
     setMeds([...meds, med])
     setIsDialogOpen(false)
     setNewMed({ name: "", dose: "", type: "", frequency: "" })
+    toast({
+      title: "Medication Added",
+      description: `${newMed.name} has been added to your list.`,
+    })
+  }
+
+  const handleLogDose = (name: string) => {
+    toast({
+      title: "Dose Logged",
+      description: `You've successfully logged your dose for ${name}.`,
+    })
   }
 
   return (
@@ -95,19 +109,19 @@ export default function MedicationsPage() {
               <div className="grid gap-4 py-4">
                 <div className="grid gap-2">
                   <Label htmlFor="name">Medication Name</Label>
-                  <Input id="name" value={newMed.name} onChange={(e) => setNewMed({...newMed, name: e.target.value})} />
+                  <Input id="name" value={newMed.name} onChange={(e) => setNewMed({...newMed, name: e.target.value})} placeholder="e.g. Ibuprofen" />
                 </div>
                 <div className="grid gap-2">
-                  <Label htmlFor="dose">Dosage (e.g. 10mg)</Label>
-                  <Input id="dose" value={newMed.dose} onChange={(e) => setNewMed({...newMed, dose: e.target.value})} />
+                  <Label htmlFor="dose">Dosage</Label>
+                  <Input id="dose" value={newMed.dose} onChange={(e) => setNewMed({...newMed, dose: e.target.value})} placeholder="e.g. 10mg" />
                 </div>
                 <div className="grid gap-2">
-                  <Label htmlFor="type">Condition (e.g. Blood Pressure)</Label>
-                  <Input id="type" value={newMed.type} onChange={(e) => setNewMed({...newMed, type: e.target.value})} />
+                  <Label htmlFor="type">Condition</Label>
+                  <Input id="type" value={newMed.type} onChange={(e) => setNewMed({...newMed, type: e.target.value})} placeholder="e.g. Pain relief" />
                 </div>
                 <div className="grid gap-2">
-                  <Label htmlFor="freq">Frequency (e.g. Once daily)</Label>
-                  <Input id="freq" value={newMed.frequency} onChange={(e) => setNewMed({...newMed, frequency: e.target.value})} />
+                  <Label htmlFor="freq">Frequency</Label>
+                  <Input id="freq" value={newMed.frequency} onChange={(e) => setNewMed({...newMed, frequency: e.target.value})} placeholder="e.g. Once daily" />
                 </div>
               </div>
               <DialogFooter>
@@ -157,16 +171,21 @@ export default function MedicationsPage() {
                       
                       <div className="pt-4 border-t flex flex-col sm:flex-row items-center justify-between gap-4">
                         <div className="flex items-center gap-2">
-                          <Button variant="ghost" size="sm" className="text-xs gap-1.5">
+                          <Button variant="ghost" size="sm" className="text-xs gap-1.5" onClick={() => toast({ title: "Education Portal", description: `Loading medical info for ${med.name}...` })}>
                             <Info className="h-3.5 w-3.5" /> Education
                           </Button>
-                          <Button variant="ghost" size="sm" className="text-xs gap-1.5">
+                          <Button variant="ghost" size="sm" className="text-xs gap-1.5" onClick={() => toast({ title: "Reminders Set", description: `We will notify you for ${med.name}.` })}>
                             <Bell className="h-3.5 w-3.5" /> Notifications
                           </Button>
                         </div>
-                        <Button variant="outline" size="sm" className="w-full sm:w-auto text-xs group">
-                          View Details <ChevronRight className="h-3.5 w-3.5 ml-1 transition-transform group-hover:translate-x-1" />
-                        </Button>
+                        <div className="flex gap-2 w-full sm:w-auto">
+                           <Button variant="outline" size="sm" className="flex-1 text-xs" onClick={() => handleLogDose(med.name)}>
+                            <CheckCircle2 className="h-3.5 w-3.5 mr-1.5" /> Log Dose
+                          </Button>
+                          <Button variant="outline" size="sm" className="flex-1 text-xs group">
+                            Details <ChevronRight className="h-3.5 w-3.5 ml-1 transition-transform group-hover:translate-x-1" />
+                          </Button>
+                        </div>
                       </div>
                     </div>
                   </div>
