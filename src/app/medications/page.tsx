@@ -59,7 +59,7 @@ const initialMeds: Medication[] = [
     frequency: "Twice daily with meals",
     reminders: ["13:00", "19:00"],
     nextDose: "Today, 07:00 PM",
-    description: "Helps control blood sugar levels in type 2 diabetics.",
+    description: "Helps control blood sugar levels in type 2 diabetes.",
     status: 'current'
   },
   {
@@ -91,7 +91,6 @@ export default function MedicationsPage() {
 
   const formatTime = (time: string) => {
     if (!time) return "";
-    // If it already contains AM/PM, it's likely pre-formatted legacy data
     if (time.includes('AM') || time.includes('PM')) return time;
     
     const [h, m] = time.split(':');
@@ -126,17 +125,18 @@ export default function MedicationsPage() {
   }
 
   const toggleStatus = (id: number) => {
-    setMeds(prev => prev.map(m => {
-      if (m.id === id) {
-        const newStatus = m.status === 'current' ? 'history' : 'current'
-        toast({
-          title: newStatus === 'current' ? "Restored to Current" : "Moved to History",
-          description: `${m.name} has been updated.`,
-        })
-        return { ...m, status: newStatus }
-      }
-      return m
-    }))
+    const med = meds.find(m => m.id === id);
+    if (!med) return;
+
+    const newStatus = med.status === 'current' ? 'history' : 'current';
+    const title = newStatus === 'current' ? "Restored to Current" : "Moved to History";
+
+    setMeds(prev => prev.map(m => m.id === id ? { ...m, status: newStatus } : m));
+
+    toast({
+      title,
+      description: `${med.name} has been updated.`,
+    });
   }
 
   const handleLogDose = (name: string) => {
@@ -153,13 +153,21 @@ export default function MedicationsPage() {
 
   const addReminder = () => {
     if (!selectedMedForReminder || !newReminderTime) return
+    
     setMeds(prev => prev.map(m => {
       if (m.id === selectedMedForReminder.id) {
-        // Storing in 24h format HH:mm for easy sorting
-        return { ...m, reminders: [...m.reminders, newReminderTime].sort() }
+        const updatedReminders = [...m.reminders, newReminderTime].sort();
+        return { ...m, reminders: updatedReminders }
       }
       return m
     }))
+
+    // Update the local dialog state as well to reflect immediately
+    setSelectedMedForReminder(prev => prev ? { 
+      ...prev, 
+      reminders: [...prev.reminders, newReminderTime].sort() 
+    } : null)
+
     setNewReminderTime("")
   }
 
@@ -170,6 +178,12 @@ export default function MedicationsPage() {
       }
       return m
     }))
+
+    // Update the local dialog state as well
+    setSelectedMedForReminder(prev => prev ? { 
+      ...prev, 
+      reminders: prev.reminders.filter(r => r !== time) 
+    } : null)
   }
 
   const currentMeds = meds.filter(m => m.status === 'current')
@@ -375,7 +389,6 @@ export default function MedicationsPage() {
           </TabsContent>
         </Tabs>
 
-        {/* Reminder Management Dialog */}
         <Dialog open={isReminderDialogOpen} onOpenChange={setIsReminderDialogOpen}>
           <DialogContent className="sm:max-w-md">
             <DialogHeader>
